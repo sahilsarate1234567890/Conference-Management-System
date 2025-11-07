@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>conference {{ session_name }}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: black;
+      --panel: #ffffff;
+      --muted: #6b7280;
+      --accent: #0ea5e9;
+      --danger: #ef4444;
+      --glass: rgba(15,23,42,0.04);
+      --card-shadow: 0 6px 18px rgba(18,24,40,0.06);
+      --radius: 12px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:#0f172a;background:var(--bg)}
+    .app{
+      height:100vh;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    /* Topbar */
+    .topbar{
+      height:64px;
+      background:linear-gradient(90deg,#ffffff, #f8fbfe);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 20px;
+      border-bottom:1px solid rgba(15,23,42,0.04);
+      box-shadow: var(--card-shadow);
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7dd3fc);
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;
+      box-shadow:0 4px 12px rgba(14,165,233,0.18);
+    }
+    .title{font-weight:600;color:#0b1220}
+    .participants{color:var(--muted);font-size:14px}
+
+    /* Layout */
+    .content{
+      display:flex;
+      gap:16px;
+      padding:12px 20px;
+      flex:1;
+      overflow:hidden;
+    }
+
+    /* Video Grid */
+    .stage{
+      flex:1;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+      gap:14px;
+      align-content:start;
+      overflow:auto;
+      padding-right:6px;
+    }
+
+    .video-card{
+      background:var(--panel);
+      border-radius:var(--radius);
+      overflow:hidden;
+      position:relative;
+      min-height:220px;
+      box-shadow:var(--card-shadow);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .video-card video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      transform: none; /* ensure not mirrored */
+    }
+
+    .video-label{
+      position:absolute;
+      left:12px;
+      bottom:12px;
+      background:rgba(255,255,255,0.9);
+      color:#0b1220;
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:600;
+      font-size:13px;
+      box-shadow:0 4px 10px rgba(2,6,23,0.06);
+    }
+
+    /* Focused (enlarged) video overlay */
+    .video-card.focused{
+      position:fixed;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+      width:min(1100px,96%);
+      height:min(720px,82%);
+      z-index:1200;
+      border-radius:16px;
+    }
+    .video-card.focused video{object-fit:contain}
+    .overlay-close{
+      position:absolute;
+      top:14px;
+      right:14px;
+      background:rgba(0,0,0,0.6);
+      color:white;
+      width:40px;height:40px;border-radius:8px;
+      display:flex;align-items:center;justify-content:center;cursor:pointer;
+      z-index:1300;
+    }
+
+    /* Controls bottom center */
+    .controls-bar{
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:22px;
+      display:flex;
+      gap:18px;
+      align-items:center;
+      z-index:1100;
+      pointer-events:none;
+    }
+    .control{
+      pointer-events:auto;
+      width:64px;height:64px;border-radius:999px;border:none;
+      display:flex;align-items:center;justify-content:center;
+      background:var(--panel);box-shadow:0 8px 20px rgba(2,6,23,0.08);
+      cursor:pointer;font-size:22px;
+      transition:transform .15s ease, box-shadow .15s ease;
+    }
+    .control:hover{transform:translateY(-4px)}
+    .control.small{width:54px;height:54px}
+    .control.end{
+      background:linear-gradient(90deg,#ff7b7b,#ef4444);
+      color:white;font-weight:700;
+      box-shadow:0 10px 28px rgba(239,68,68,0.22);
+    }
+    .control.icon{
+      background:linear-gradient(90deg,#ecfeff,#e0f2fe);
+      color:#0369a1;
+    }
+
+    /* Left floating reactions */
+    .reactions{
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:110px;
+      display:flex;
+      gap:12px;
+      z-index:1100;
+    }
+    .reaction-btn{
+      width:44px;height:44px;border-radius:999px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;box-shadow:var(--card-shadow)
+    }
+
+    /* Chat panel (right) */
+    .chat-panel{
+      width:320px;
+      max-width:34%;
+      background:var(--panel);
+      border-radius:12px;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      box-shadow:var(--card-shadow);
+      min-width:260px;
+    }
+    .chat-head{
+      padding:12px 14px;border-bottom:1px solid rgba(2,6,23,0.04);display:flex;align-items:center;justify-content:space-between;
+    }
+    .chat-body{
+      padding:12px;flex:1;overflow:auto;background:linear-gradient(180deg, #f8fbff, #ffffff);
+    }
+    .chat-item{margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,0.06);color:#042a3b;display:inline-block;max-width:85%}
+    .chat-input{
+      border-top:1px solid rgba(2,6,23,0.04);
+      display:flex;padding:10px;
+      gap:8px;align-items:center;background:transparent;
+    }
+    .chat-input input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(2,6,23,0.06);outline:none}
+    .btn-ghost{background:transparent;border:1px solid rgba(2,6,23,0.06);padding:8px 10px;border-radius:8px;cursor:pointer}
+
+    /* small screens */
+    @media(max-width:900px){
+      .chat-panel{display:none}
+      .controls-bar{bottom:12px}
+      .stage{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <div class="title">Meet - {{ session_name }}</div>
+          <div class="participants" id="participants">👥 0 participants</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="btn-ghost" id="toggleChatBtn">Chat</button>
+        <button class="btn-ghost" onclick="window.location.href='/'">Leave</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stage" id="stage">
+        <!-- video cards inserted here -->
+      </div>
+
+      <div class="chat-panel" id="chatPanel">
+        <div class="chat-head">
+          <div style="font-weight:600">Live Chat</div>
+          <div style="color:var(--muted);font-size:13px">Realtime</div>
+        </div>
+        <div class="chat-body" id="chatBox"></div>
+        <div class="chat-input">
+          <input id="chatInput" placeholder="Say something..." />
+          <button id="sendBtn" class="btn-ghost">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reactions -->
+  <div class="reactions" id="reactionTray">
+    <div class="reaction-btn" onclick="sendReaction('👍')">👍</div>
+    <div class="reaction-btn" onclick="sendReaction('❤️')">❤️</div>
+    <div class="reaction-btn" onclick="sendReaction('😂')">😂</div>
+    <div class="reaction-btn" onclick="sendReaction('👏')">👏</div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls-bar" id="controls">
+    <button class="control icon small" id="micBtn" title="Toggle mic">🎙️</button>
+    <button class="control icon" id="camBtn" title="Toggle camera">📷</button>
+    <button class="control end" id="leaveBtn" title="Leave call">⏏</button>
+  </div>
+
+  <script>
+    /* -------------------------
+       Basic WebRTC + UI logic
+       (replace socket URL / peer logic to integrate with your backend)
+       ------------------------- */
+    const stage = document.getElementById('stage');
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const participantsEl = document.getElementById('participants');
+    const chatPanel = document.getElementById('chatPanel');
+    const toggleChatBtn = document.getElementById('toggleChatBtn');
+
+    let localStream;
+    let localId = 'You';
+
+    // Helper to create a video card
+    function createVideoCard(stream, label = 'Guest', isLocal = false){
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      const video = document.createElement('video');
+      video.autoplay = true;
+      video.playsInline = true;
+      video.muted = isLocal; // mute local preview
+      video.srcObject = stream;
+
+      // ensure not mirrored for local
+      video.style.transform = 'none';
+
+      const badge = document.createElement('div');
+      badge.className = 'video-label';
+      badge.textContent = label;
+
+      card.appendChild(video);
+      card.appendChild(badge);
+
+      // click to focus (enlarge)
+      card.addEventListener('click', (e)=>{
+        if(card.classList.contains('focused')){
+          card.classList.remove('focused');
+          // remove close button if exists
+          const cl = card.querySelector('.overlay-close');
+          if(cl) cl.remove();
+        } else {
+          // remove any other focused
+          document.querySelectorAll('.video-card.focused').forEach(c=>{ c.classList.remove('focused'); const cl=c.querySelector('.overlay-close'); if(cl)cl.remove(); });
+          card.classList.add('focused');
+          const closeBtn = document.createElement('div');
+          closeBtn.className = 'overlay-close';
+          closeBtn.innerHTML = '✕';
+          closeBtn.onclick = (ev)=>{ ev.stopPropagation(); card.classList.remove('focused'); closeBtn.remove(); };
+          card.appendChild(closeBtn);
+        }
+      });
+
+      stage.appendChild(card);
+      return {card, video, badge};
+    }
+
+    // Initialize local camera
+    async function startLocal(){
+      try{
+        const s = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280}, height:{ideal:720}}, audio:true});
+        localStream = s;
+        createVideoCard(s, 'You', true);
+        // attach tracks to RTCPeerConnection when integrating
+      }catch(err){
+        console.error('getUserMedia error', err);
+        const div = document.createElement('div');
+        div.style.padding = '24px';
+        div.style.color = 'var(--muted)';
+        div.textContent = 'Camera or microphone access required.';
+        stage.appendChild(div);
+      }
+    }
+
+    startLocal();
+
+    // Dummy example: add a fake remote after 2s to show grid
+    setTimeout(async ()=>{
+      // create a synthetic video using same local stream for demo (replace with remote stream)
+      if(localStream){
+        // clone local stream tracks to simulate another participant (only for demo)
+        const remoteStream = new MediaStream(localStream.getTracks().map(t=>t.clone()));
+        createVideoCard(remoteStream, 'Speaker');
+        updateParticipantsCount();
+      }
+    }, 1200);
+
+    function updateParticipantsCount(){
+      const count = document.querySelectorAll('.video-card').length;
+      participantsEl.textContent = `👥 ${count} participants`;
+    }
+    // call once local ready
+    setTimeout(updateParticipantsCount, 600);
+
+    // Chat send
+    sendBtn.addEventListener('click', ()=>{
+      const txt = chatInput.value.trim();
+      if(!txt) return;
+      appendChat('You', txt);
+      chatInput.value = '';
+      // TODO: send via websocket to backend
+    });
+    chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ sendBtn.click(); } });
+
+    function appendChat(name, text){
+      const el = document.createElement('div');
+      el.className = 'chat-item';
+      el.innerHTML = `<strong style="display:block;font-size:13px;color:#042a3b;margin-bottom:6px">${name}</strong>${text}`;
+      chatBox.appendChild(el);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Reactions animation
+    function sendReaction(emoji){
+      showFloatingEmoji(emoji);
+      // TODO: broadcast via websocket
+    }
+    function showFloatingEmoji(emoji){
+      const el = document.createElement('div');
+      el.textContent = emoji;
+      el.style.position='fixed';
+      el.style.left=(40 + Math.random()*40)+'%';
+      el.style.bottom='22%';
+      el.style.fontSize='36px';
+      el.style.zIndex=1500;
+      el.style.transition='transform 1.2s ease, opacity 1.2s ease';
+      document.body.appendChild(el);
+      requestAnimationFrame(()=>{ el.style.transform='translateY(-160px) scale(1.4)'; el.style.opacity='0'; });
+      setTimeout(()=>el.remove(),1300);
+    }
+
+    // Controls
+    const micBtn = document.getElementById('micBtn');
+    const camBtn = document.getElementById('camBtn');
+    const leaveBtn = document.getElementById('leaveBtn');
+
+    micBtn.addEventListener('click', ()=>{
+      if(!localStream) return;
+      localStream.getAudioTracks().forEach(t=> t.enabled = !t.enabled);
+      micBtn.style.opacity = localStream.getAudioTracks()[0].enabled ? '1' : '0.5';
+    });
+
+    camBtn.addEventListener('click', ()=>{
+      if(!localStream) return;
+      localStream.getVideoTracks().forEach(t=> t.enabled = !t.enabled);
+      camBtn.style.opacity = localStream.getVideoTracks()[0].enabled ? '1' : '0.5';
+    });
+
+    leaveBtn.addEventListener('click', ()=>{
+      // stop tracks
+      if(localStream) localStream.getTracks().forEach(t=>t.stop());
+      window.location.href = '/';
+    });
+
+    toggleChatBtn.addEventListener('click', ()=>{
+      if(chatPanel.style.display === 'none' || getComputedStyle(chatPanel).display === 'none'){
+        chatPanel.style.display = 'flex';
+      } else {
+        chatPanel.style.display = 'none';
+      }
+    });
+
+    // ensure responsive adjustments
+    window.addEventListener('resize', ()=>{ /* optional */ });
+
+    
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ document.querySelectorAll('.video-card.focused').forEach(c=>{ c.classList.remove('focused'); const cl=c.querySelector('.overlay-close'); if(cl)cl.remove(); }); } });
+  </script>
+</body>
+</html>

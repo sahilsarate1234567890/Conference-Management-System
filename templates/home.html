@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conference - Home</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Navbar */
+        nav.navbar {
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 3px solid #FFD700;
+            height: 80px;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+        nav .navbar-brand {
+            color: #FFD700 !important;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        nav .nav-link {
+            color: white !important;
+            font-weight: 500;
+            margin-right: 20px;
+        }
+        nav .nav-link:hover {
+            color: #FFD700 !important;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 160px 20px 100px;
+            text-align: center;
+                /* background: url('https://img.freepik.com/free-photo/abstract-dark-gradient-background_23-2149437491.jpg?w=2000') center/cover no-repeat; */
+            color: white;
+            border-radius: 12px;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.6);
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: #ddd;
+        }
+        .hero .btn {
+            background-color: #FFD700;
+            color: black;
+            font-weight: bold;
+            border-radius: 30px;
+            padding: 12px 30px;
+            transition: 0.3s;
+        }
+        .hero .btn:hover {
+            background-color: #fff;
+            transform: scale(1.05);
+        }
+
+        /* Carousel */
+        .carousel-inner img {
+            height: 450px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        /* Conference Cards */
+        .conference-card {
+            background: #161b22;
+            color: white;
+            border: 1px solid #2f343d;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+        .conference-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(255,215,0,0.2);
+        }
+        .conference-card .btn {
+            background: #FFD700;
+            border: none;
+            color: black;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        footer {
+            background: black;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: 60px;
+            border-top: 2px solid #FFD700;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-black mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="#">Conference Management System</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'Attendeeregister' %}">Attendee</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'speakerrgister' %}">Speaker</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/">Admin</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<div class="hero">
+    <h1>Welcome to Conference360</h1>
+    <p>Join, Learn, and Grow with global experts & innovators </p>
+    <a href="#upcoming" class="btn btn-lg mt-3">Explore Conferences</a>
+</div>
+
+<!-- Carousel Section -->
+<div id="conferenceCarousel" class="carousel slide container mt-5" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="https://media.graphassets.com/2iZQyAS1uAW7AIr8RsRA" class="d-block w-100" alt="Conference 1">
+            <div class="carousel-caption">
+                <h5>AI & Innovation 2025</h5>
+                <p>Where technology meets creativity.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://img.freepik.com/premium-photo/startup-business-team-meeting-modern-bright-office-interior-working-laptop_52137-1199.jpg?w=2000" class="d-block w-100" alt="Conference 2">
+            <div class="carousel-caption">
+                <h5>Tech Revolution</h5>
+                <p>Experience the future of digital transformation.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://media.graphassets.com/2iZQyAS1uAW7AIr8RsRA" class="d-block w-100" alt="Conference 3">
+            <div class="carousel-caption">
+                <h5>Developers Connect</h5>
+                <p>Learn from world-class speakers and network globally.</p>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#conferenceCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#conferenceCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- Upcoming Conferences Section -->
+<div class="container mt-5" id="upcoming">
+    <h2 class="text-center mb-4 text-warning fw-bold">🌟 Upcoming Conferences</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="conference-card p-4">
+                <h4>Python Summit 2025</h4>
+                <p>Learn from top Python developers about AI, ML, and automation.</p>
+                <p><small>📅 Jan 12 - Jan 14, 2025</small></p>
+                <a href="#" class="btn btn-sm mt-2">View Details</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="conference-card p-4">
+                <h4>Web Innovators Meetup</h4>
+                <p>Explore the latest trends in Web 3.0, JavaScript, and cloud apps.</p>
+                <p><small>📅 Feb 8 - Feb 10, 2025</small></p>
+                <a href="#" class="btn btn-sm mt-2">View Details</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="conference-card p-4">
+                <h4>Data Science Global</h4>
+                <p>Join professionals to discuss deep learning, data pipelines & more.</p>
+                <p><small>📅 Mar 5 - Mar 7, 2025</small></p>
+                <a href="#" class="btn btn-sm mt-2">View Details</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    &copy; 2025 Conference360. All Rights Reserved.
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
